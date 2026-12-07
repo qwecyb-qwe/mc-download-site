@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Minecraft 下载站 · PCL 启动器 + 整合包</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --grass:#5ea832;--grass-dark:#3d7522;--dirt:#7c5433;
+    --stone:#8a8a8a;--stone-dark:#5f5f5f;
+    --bg:#1a2129;--panel:#232c36;--panel-2:#2c3742;--line:#0e1319;
+    --text:#e6eef7;--muted:#9fb0c2;--gold:#f0b429;--diamond:#4fd1c5;
+  }
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% -10%, #2b3a4a 0%, transparent 60%),
+      linear-gradient(#141a21, #1a2129 40%, #10161c);
+    color:var(--text);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    min-height:100%;display:flex;flex-direction:column;align-items:center;
+    padding:28px 16px 48px;image-rendering:pixelated;
+  }
+  .grassbar{width:100%;max-width:900px;height:14px;
+    background:repeating-linear-gradient(90deg,#69b93a 0 12px,#5ea832 12px 24px);
+    border:3px solid var(--line);box-shadow:0 4px 0 rgba(0,0,0,.45);margin-bottom:22px}
+  header{width:100%;max-width:900px;margin-bottom:22px}
+  .logo{display:flex;align-items:center;gap:14px}
+  .cube{width:46px;height:46px;background:linear-gradient(135deg,#7bc94a 0 50%,#4e9426 50% 100%);
+    border:3px solid var(--line);box-shadow:inset -6px -6px 0 rgba(0,0,0,.28), 4px 4px 0 rgba(0,0,0,.35)}
+  h1{font-size:30px;letter-spacing:1px;line-height:1.15;text-shadow:3px 3px 0 #0b0f13}
+  h1 span{color:var(--grass)}
+  .sub{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.7}
+  main{width:100%;max-width:900px;display:grid;gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:3px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.45);
+    padding:18px;display:flex;gap:16px;align-items:center}
+  .icon{flex:0 0 64px;height:64px;border:3px solid var(--line);
+    box-shadow:inset -6px -6px 0 rgba(0,0,0,.3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;color:#0e1319}
+  .icon.pcl{background:linear-gradient(135deg,#ffd46b,#e8a020)}
+  .icon.mc{background:linear-gradient(135deg,#8bd85c,#43891f)}
+  .card .info{flex:1;min-width:0}
+  .card h2{font-size:18px;margin-bottom:6px}
+  .card h2 em{font-style:normal;color:var(--gold)}
+  .meta{color:var(--muted);font-size:12.5px;line-height:1.6}
+  .meta b{color:var(--text);font-weight:600}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 20px;font-size:14px;font-weight:700;letter-spacing:.5px;
+    color:#0e1319;background:linear-gradient(#8bd85c,#5ea832);
+    border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);
+    cursor:pointer;user-select:none;transition:transform .06s,box-shadow .06s,filter .12s;
+    font-family:inherit}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
+  .btn.ghost{background:linear-gradient(#3a4855,#2a3641);color:var(--text)}
+  .btn.gold{background:linear-gradient(#ffd46b,#e8a020)}
+  .btn:disabled{filter:grayscale(.7) brightness(.8);cursor:not-allowed}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    background:rgba(255,255,255,.03);border:2px dashed #3a4a5a;padding:14px}
+  .switch{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);cursor:pointer}
+  .switch input{display:none}
+  .track{width:46px;height:24px;border:3px solid var(--line);background:#1a2129;
+    position:relative;flex:0 0 auto}
+  .track::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;
+    background:#8a8a8a;transition:.16s}
+  .switch input:checked + .track{background:#2f5c1e}
+  .switch input:checked + .track::after{left:24px;background:#8bd85c}
+  .console{background:#0d1216;border:3px solid var(--line);padding:12px 14px;height:170px;
+    overflow:auto;font-family:Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.85;
+    box-shadow:inset 0 0 0 2px #05080a}
+  .console .row{white-space:pre-wrap;word-break:break-word}
+  .console .t{color:#5f7f9a}
+  .console .ok{color:#7ee787}
+  .console .warn{color:#f0b429}
+  .console .err{color:#ff7b72}
+  .console .info{color:#79c0ff}
+  footer{width:100%;max-width:900px;margin-top:18px;color:#6f8195;font-size:12px;line-height:1.9}
+  footer code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:2px;color:#9fd3ff}
+  @media(max-width:640px){.card{flex-wrap:wrap}.card .btn{width:100%}h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<div class="grassbar"></div>
+
+<header>
+  <div class="logo">
+    <div class="cube"></div>
+    <div>
+      <h1>Minecraft <span>下载站</span></h1>
+      <div class="sub">在线站点 · PCL 启动器 + 游戏整合包 · 打开自动下载，也可手动点选</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="icon pcl">PCL</div>
+    <div class="info">
+      <h2>PCL2 启动器 <em>v2.13.1.1</em></h2>
+      <div class="meta">Plain Craft Launcher · 单文件绿色版 · 压缩包 <b>约 2.5 MB</b></div>
+    </div>
+    <button class="btn" data-file="files/PCL.zip" data-name="PCL.zip">下载 PCL</button>
+  </div>
+
+  <div class="card">
+    <div class="icon mc">MC</div>
+    <div class="info">
+      <h2>Minecraft 游戏文件夹 <em>.minecraft</em></h2>
+      <div class="meta">含 assets / libraries / versions / META-INF · 压缩包 <b>约 2.8 GB 原始 / 约 2.2 GB 压缩</b></div>
+    </div>
+    <button class="btn gold" id="mcBtn">下载整合包</button>
+  </div>
+
+  <div class="controls">
+    <label class="switch">
+      <input type="checkbox" id="auto" checked />
+      <span class="track"></span>
+      <span>打开页面自动开始下载（PCL）</span>
+    </label>
+    <button class="btn ghost" id="all">一键下载全部</button>
+    <button class="btn ghost" id="retry">重新触发</button>
+  </div>
+
+  <div class="console" id="log"></div>
+
+</main>
+
+<footer>
+  提示：浏览器对「页面一打开就下载多个文件」有拦截策略，通常只放行第一个。被拦时点上方按钮即可。<br>
+  整合包较大，下载与解压都需要时间和磁盘空间；压缩包内的 <code>.minecraft</code> 解压到任意目录后，在 PCL 里指向该目录即可。
+</footer>
+
+<script>
+(function(){
+  var logBox = document.getElementById('log');
+  // 整合包下载地址（GitHub Release 资源，上传完成后即生效）
+  var MC_URL = 'https://github.com/qwecyb-qwe/mc-download-site/releases/download/mc-pack/Minecraft.zip';
+
+  function stamp(){
+    var d = new Date();
+    function p(n){ return (n<10?'0':'')+n; }
+    return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  function log(msg, type){
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="t">[' + stamp() + ']</span> <span class="' + (type || 'info') + '">' + msg + '</span>';
+    logBox.appendChild(row);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+  function grab(file, name, tag){
+    var a = document.createElement('a');
+    a.href = file; a.download = name || ''; a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ a.remove(); }, 1200);
+    log('已触发下载 → ' + (name || file) + (tag ? '  (' + tag + ')' : ''), 'ok');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.btn[data-file]'), function(btn){
+    btn.addEventListener('click', function(){ grab(btn.dataset.file, btn.dataset.name, '手动'); });
+  });
+
+  document.getElementById('mcBtn').addEventListener('click', function(){
+    grab(MC_URL, 'Minecraft.zip', '手动');
+  });
+
+  document.getElementById('all').addEventListener('click', function(){
+    log('开始批量下载 2 个文件', 'info');
+    grab('files/PCL.zip', 'PCL.zip', '批量');
+    setTimeout(function(){ grab(MC_URL, 'Minecraft.zip', '批量'); }, 1500);
+    setTimeout(function(){ log('若只下载了 1 个文件，说明被浏览器拦下，请单独点另一个按钮', 'warn'); }, 4200);
+  });
+
+  document.getElementById('retry').addEventListener('click', function(){
+    log('重新触发自动下载（PCL 优先）', 'info');
+    grab('files/PCL.zip', 'PCL.zip', '自动·重试');
+    setTimeout(function(){ grab(MC_URL, 'Minecraft.zip', '自动·重试'); }, 2500);
+  });
+
+  var autoBox = document.getElementById('auto');
+  function autoRun(){
+    if (!autoBox.checked) { log('自动下载已关闭，可手动点击按钮', 'warn'); return; }
+    log('页面已就绪，自动下载 PCL 启动器', 'info');
+    setTimeout(function(){
+      grab('files/PCL.zip', 'PCL.zip', '自动');
+      setTimeout(function(){
+        log('PCL 已触发。整合包约 2.2 GB，请点「下载整合包」手动保存，避免误耗流量', 'warn');
+      }, 3000);
+    }, 900);
+  }
+  window.addEventListener('load', autoRun);
+  log('站点加载完成', 'ok');
+})();
+</script>
+
+</body>
+</html>
