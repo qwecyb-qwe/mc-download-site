@@ -11,6 +11,7 @@
     --stone:#8a8a8a;--stone-dark:#5f5f5f;
     --bg:#1a2129;--panel:#232c36;--panel-2:#2c3742;--line:#0e1319;
     --text:#e6eef7;--muted:#9fb0c2;--gold:#f0b429;--diamond:#4fd1c5;
+    --cyb:#4fd1c5;
   }
   html,body{height:100%}
   body{
@@ -24,12 +25,21 @@
   .grassbar{width:100%;max-width:900px;height:14px;
     background:repeating-linear-gradient(90deg,#69b93a 0 12px,#5ea832 12px 24px);
     border:3px solid var(--line);box-shadow:0 4px 0 rgba(0,0,0,.45);margin-bottom:22px}
+
+  /* ====== 锁定状态：整站虚化且不可点击 ====== */
+  #wrap{width:100%;display:flex;flex-direction:column;align-items:center;
+    transition:filter .35s ease,opacity .35s ease}
+  body.locked #wrap{filter:blur(7px) saturate(.5);opacity:.55;pointer-events:none;user-select:none}
+
   header{width:100%;max-width:900px;margin-bottom:22px}
   .logo{display:flex;align-items:center;gap:14px}
   .cube{width:46px;height:46px;background:linear-gradient(135deg,#7bc94a 0 50%,#4e9426 50% 100%);
     border:3px solid var(--line);box-shadow:inset -6px -6px 0 rgba(0,0,0,.28), 4px 4px 0 rgba(0,0,0,.35)}
   h1{font-size:30px;letter-spacing:1px;line-height:1.15;text-shadow:3px 3px 0 #0b0f13}
   h1 span{color:var(--grass)}
+  .badge{display:inline-block;margin-left:10px;padding:2px 9px;font-size:11px;font-weight:700;
+    letter-spacing:1.5px;color:#0e1319;background:linear-gradient(#7ce7dd,#33a79c);
+    border:2px solid var(--line);box-shadow:2px 2px 0 var(--line);vertical-align:middle}
   .sub{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.7}
   main{width:100%;max-width:900px;display:grid;gap:16px}
   .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));
@@ -56,7 +66,6 @@
   .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
   .btn.ghost{background:linear-gradient(#3a4855,#2a3641);color:var(--text)}
   .btn.gold{background:linear-gradient(#ffd46b,#e8a020)}
-  .btn:disabled{filter:grayscale(.7) brightness(.8);cursor:not-allowed}
   .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
     background:rgba(255,255,255,.03);border:2px dashed #3a4a5a;padding:14px}
   .switch{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);cursor:pointer}
@@ -76,12 +85,81 @@
   .console .warn{color:#f0b429}
   .console .err{color:#ff7b72}
   .console .info{color:#79c0ff}
+
+  /* ====== 下半部分：本站内容区 ====== */
+  .divider{width:100%;max-width:900px;display:flex;align-items:center;gap:12px;
+    margin:26px 0 8px;color:var(--cyb);font-size:12px;letter-spacing:3px}
+  .divider::before,.divider::after{content:"";flex:1;height:3px;background:
+    repeating-linear-gradient(90deg,#33a79c 0 8px,transparent 8px 16px);opacity:.7}
+  .site{width:100%;max-width:900px;display:grid;gap:16px}
+  .panel{background:linear-gradient(180deg,#243040,#1d2732);
+    border:3px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.45);padding:22px}
+  .panel h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .panel h3::before{content:"";width:7px;height:18px;background:var(--cyb);
+    box-shadow:2px 2px 0 var(--line)}
+  .panel p{color:var(--muted);font-size:13.5px;line-height:2}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .tile{background:#1b242e;border:2px solid #33414f;padding:14px;text-align:center}
+  .tile .k{font-size:20px;font-weight:700;color:var(--cyb)}
+  .tile .v{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:1px}
+  .notice{border-left:5px solid var(--gold);background:rgba(240,180,41,.08);
+    padding:12px 14px;font-size:13px;color:#e8d8b0;line-height:1.9;margin-top:14px}
   footer{width:100%;max-width:900px;margin-top:18px;color:#6f8195;font-size:12px;line-height:1.9}
   footer code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:2px;color:#9fd3ff}
-  @media(max-width:640px){.card{flex-wrap:wrap}.card .btn{width:100%}h1{font-size:23px}}
+  .sign{margin-top:10px;color:#4fd1c5;letter-spacing:2px;font-weight:700}
+
+  /* ====== 锁屏遮罩 ====== */
+  #gate{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;
+    background:radial-gradient(circle at 50% 30%, #1b2430 0%, #0b1015 70%);
+    transition:opacity .4s ease,visibility .4s}
+  #gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .lockicon{width:88px;height:88px;border:4px solid var(--line);position:relative;
+    background:linear-gradient(#3a4855,#232c36);box-shadow:8px 8px 0 rgba(0,0,0,.5)}
+  .lockicon::before{content:"";position:absolute;left:50%;top:-26px;transform:translateX(-50%);
+    width:44px;height:26px;border:4px solid #4fd1c5;border-bottom:none;
+    border-radius:22px 22px 0 0;background:transparent}
+  .lockicon::after{content:"";position:absolute;left:50%;top:34px;transform:translateX(-50%);
+    width:16px;height:20px;background:#4fd1c5;box-shadow:0 20px 0 8px #4fd1c5}
+  #gate .t1{font-size:26px;font-weight:700;letter-spacing:6px;color:#ff7b72;
+    text-shadow:3px 3px 0 #0b0f13}
+  #gate .t2{font-size:13px;color:#9fb0c2;line-height:2;text-align:center}
+  .keycap{display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:34px;padding:0 8px;margin:0 4px;
+    background:linear-gradient(#e9f2fb,#b9c6d3);color:#0e1319;
+    border:3px solid var(--line);box-shadow:0 4px 0 #6d7c8b;
+    font-weight:700;font-size:15px;font-family:Consolas,monospace;vertical-align:middle}
+  #gate .hint{margin-top:6px;font-size:12px;color:#5f7f9a;letter-spacing:1px}
+
+  /* 密码框 */
+  #authbox{position:fixed;inset:0;z-index:1000;display:none;
+    align-items:center;justify-content:center;
+    background:rgba(5,8,11,.86)}
+  #authbox.show{display:flex}
+  .dialog{width:min(92vw,380px);background:linear-gradient(#2c3742,#232c36);
+    border:3px solid var(--line);box-shadow:10px 10px 0 rgba(0,0,0,.55);padding:22px}
+  .dialog h4{font-size:16px;margin-bottom:6px}
+  .dialog .small{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8}
+  .dialog input{width:100%;padding:12px;font-size:16px;letter-spacing:2px;
+    font-family:Consolas,monospace;background:#0f151b;color:#e6eef7;
+    border:3px solid #3a4a5a;outline:none}
+  .dialog input:focus{border-color:#4fd1c5}
+  .dialog .row{display:flex;gap:10px;margin-top:14px}
+  .dialog .row .btn{flex:1;padding:10px 12px}
+  .err-slot{margin-top:10px;min-height:18px;font-size:12px;color:#ff7b72}
+  .dialog.shake{animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}}
+
+  @media(max-width:640px){
+    .card{flex-wrap:wrap}.card .btn{width:100%}h1{font-size:23px}
+    .grid3{grid-template-columns:1fr}
+  }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div id="wrap">
 
 <div class="grassbar"></div>
 
@@ -89,8 +167,8 @@
   <div class="logo">
     <div class="cube"></div>
     <div>
-      <h1>Minecraft <span>下载站</span></h1>
-      <div class="sub">在线站点 · PCL 启动器 + 游戏整合包 · 打开自动下载，也可手动点选</div>
+      <h1>Minecraft <span>下载站</span><span class="badge">CYB</span></h1>
+      <div class="sub">上半部分：PCL 启动器 + 游戏整合包下载 · 下半部分：本站内容区</div>
     </div>
   </div>
 </header>
@@ -129,15 +207,70 @@
 
 </main>
 
+<div class="divider">下 半 部 分 · 本 站 内 容</div>
+
+<div class="site">
+
+  <div class="panel">
+    <h3>关于本站</h3>
+    <p>这里是 CYB 的资源站点。上方为 Minecraft 相关文件下载区，下方为本站的说明与内容区。
+       站点采用 Minecraft 像素方块风格，纯静态页面，无需登录账号即可访问（访问密码由站主掌握）。</p>
+    <div class="grid3">
+      <div class="tile"><div class="k">2</div><div class="v">下载项目</div></div>
+      <div class="tile"><div class="k">2.2G</div><div class="v">整合包体积</div></div>
+      <div class="tile"><div class="k">CYB</div><div class="v">站点标识</div></div>
+    </div>
+    <div class="notice">整合包较大，下载与解压都需要时间和磁盘空间；包内 <code>.minecraft</code> 解压到任意目录后，在 PCL 里指向该目录即可。</div>
+  </div>
+
+  <div class="panel">
+    <h3>内容区（可继续添加）</h3>
+    <p>这一块是首页下方的自由内容区，公告、导航、资源清单、联系方式都可以往这里放。
+       需要加什么内容告诉我，我直接补进页面。</p>
+  </div>
+
+</div>
+
 <footer>
   提示：浏览器对「页面一打开就下载多个文件」有拦截策略，通常只放行第一个。被拦时点上方按钮即可。<br>
-  整合包较大，下载与解压都需要时间和磁盘空间；压缩包内的 <code>.minecraft</code> 解压到任意目录后，在 PCL 里指向该目录即可。
+  <div class="sign">CYB · 王兰</div>
 </footer>
+
+</div><!-- /wrap -->
+
+<!-- ====== 锁屏遮罩 ====== -->
+<div id="gate">
+  <div class="lockicon"></div>
+  <div class="t1">禁止使用</div>
+  <div class="t2">本站已锁定，需验证后才能浏览。<br>请按键盘上的 <span class="keycap">C</span> 键呼出密码框</div>
+  <div class="hint">提示：按 C 后输入访问密码，大小写不限</div>
+</div>
+
+<!-- ====== 密码框 ====== -->
+<div id="authbox">
+  <div class="dialog" id="dlg">
+    <h4>访问验证</h4>
+    <div class="small">请输入访问密码（大小写均可）</div>
+    <input type="password" id="pwd" placeholder="输入密码" autocomplete="off" spellcheck="false" />
+    <div class="err-slot" id="err"></div>
+    <div class="row">
+      <button class="btn ghost" id="cancel">取消</button>
+      <button class="btn" id="ok">确认</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
+  var PASSWORD = 'qwecyb666';           // 统一按小写比较，大小写不限
+  var locked = true;
+  var gate = document.getElementById('gate');
+  var auth = document.getElementById('authbox');
+  var dlg  = document.getElementById('dlg');
+  var pwd  = document.getElementById('pwd');
+  var err  = document.getElementById('err');
   var logBox = document.getElementById('log');
-  // 整合包下载地址（GitHub Release 资源，上传完成后即生效）
+
   var MC_URL = 'https://github.com/qwecyb-qwe/mc-download-site/releases/download/mc-pack/Minecraft.zip';
 
   function stamp(){
@@ -152,6 +285,58 @@
     logBox.appendChild(row);
     logBox.scrollTop = logBox.scrollHeight;
   }
+
+  /* ---------- 锁定 / 解锁 ---------- */
+  function openAuth(){
+    if (!locked) return;
+    auth.classList.add('show');
+    err.textContent = '';
+    pwd.value = '';
+    setTimeout(function(){ pwd.focus(); }, 60);
+  }
+  function closeAuth(){ auth.classList.remove('show'); }
+
+  function unlock(){
+    locked = false;
+    document.body.classList.remove('locked');
+    gate.classList.add('hide');
+    closeAuth();
+    log('验证通过，站点已解锁', 'ok');
+    setTimeout(autoRun, 500);
+  }
+
+  function tryPass(){
+    var v = (pwd.value || '').trim().toLowerCase();
+    if (v === PASSWORD) {
+      unlock();
+      return;
+    }
+    err.textContent = '密码不正确，请重试';
+    dlg.classList.remove('shake');
+    void dlg.offsetWidth;
+    dlg.classList.add('shake');
+    pwd.select();
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (!locked) return;
+    if (auth.classList.contains('show')) {
+      if (e.key === 'Enter') { e.preventDefault(); tryPass(); }
+      if (e.key === 'Escape') { e.preventDefault(); closeAuth(); }
+      return;
+    }
+    var k = e.key || '';
+    if (k.length === 1 && k.toUpperCase() === 'C') {   // 大小写 c 都触发
+      e.preventDefault();
+      openAuth();
+    }
+  });
+
+  document.getElementById('ok').addEventListener('click', tryPass);
+  document.getElementById('cancel').addEventListener('click', closeAuth);
+  auth.addEventListener('click', function(e){ if (e.target === auth) closeAuth(); });
+
+  /* ---------- 下载逻辑 ---------- */
   function grab(file, name, tag){
     var a = document.createElement('a');
     a.href = file; a.download = name || ''; a.rel = 'noopener';
@@ -183,9 +368,12 @@
   });
 
   var autoBox = document.getElementById('auto');
+  var autoDone = false;
   function autoRun(){
+    if (autoDone) return;
+    autoDone = true;
     if (!autoBox.checked) { log('自动下载已关闭，可手动点击按钮', 'warn'); return; }
-    log('页面已就绪，自动下载 PCL 启动器', 'info');
+    log('解锁完成，自动下载 PCL 启动器', 'info');
     setTimeout(function(){
       grab('files/PCL.zip', 'PCL.zip', '自动');
       setTimeout(function(){
@@ -193,8 +381,8 @@
       }, 3000);
     }, 900);
   }
-  window.addEventListener('load', autoRun);
-  log('站点加载完成', 'ok');
+
+  log('站点已加载，当前处于锁定状态', 'warn');
 })();
 </script>
 
